@@ -15,6 +15,7 @@
     <nav class="nav" aria-label="Primary navigation">
       <a href="#inventory">Inventory</a>
       <a href="#fit">Fit guide</a>
+    <a href="#services">Services</a>
       <a href="#contact">Contact</a>
     </nav>
     <button class="ghost-button" id="openSaved" type="button">Saved <span id="savedCount">0</span></button>
@@ -120,7 +121,28 @@
         <article><strong>Commute</strong><span>Electric and folding bikes</span></article>
       </div>
     </section>
-  </main>
+
+    <section class="fit-section" id="services">
+      <div>
+        <p class="eyebrow">Market services</p>
+        <h2>Support for every ride.</h2>
+        <p>Read rider feedback, find current offers, and check workshop appointment availability.</p>
+      </div>
+      <div class="fit-list">
+        <article>
+          <strong>Rider reviews</strong>
+          <span id="reviewsSummary">Loading reviews...</span>
+        </article>
+        <article>
+          <strong>Current offers</strong>
+          <span id="offersSummary">Loading offers...</span>
+        </article>
+        <article>
+          <strong>Workshop appointments</strong>
+          <span id="workshopSummary">Loading appointment slots...</span>
+        </article>
+      </div>
+    </section>  </main>
 
   <aside class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer-panel">

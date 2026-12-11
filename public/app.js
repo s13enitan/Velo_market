@@ -69,7 +69,43 @@ async function loadStats() {
   document.querySelector("#categories").textContent = stats.categories;
 }
 
-async function loadBikes(params = new URLSearchParams(new FormData(filters))) {
+async function loadServices() {
+  try {
+    const responses = await Promise.all([
+      fetch("/api/reviews"),
+      fetch("/api/offers"),
+      fetch("/api/workshop-slots")
+    ]);
+
+    if (responses.some(response => !response.ok)) {
+      throw new Error("A service request failed");
+    }
+
+    const [reviewData, offerData, workshopData] = await Promise.all(
+      responses.map(response => response.json())
+    );
+
+    const reviews = reviewData.reviews || [];
+    const offers = offerData.offers || [];
+    const slots = (workshopData.slots || []).filter(slot => slot.available);
+
+    document.querySelector("#reviewsSummary").textContent = reviews.length
+      ? `${reviews.length} reviews. Example: ${reviews[0].comment}`
+      : "No reviews are available.";
+
+    document.querySelector("#offersSummary").textContent = offers.length
+      ? `${offers.length} offers. Featured: ${offers[0].title}`
+      : "No offers are available.";
+
+    document.querySelector("#workshopSummary").textContent = slots.length
+      ? `${slots.length} available slots. Next: ${slots[0].date}, ${slots[0].time} in ${slots[0].location}.`
+      : "No appointments are available right now.";
+  } catch (error) {
+    document.querySelector("#reviewsSummary").textContent = "Review service unavailable.";
+    document.querySelector("#offersSummary").textContent = "Offers service unavailable.";
+    document.querySelector("#workshopSummary").textContent = "Workshop service unavailable.";
+  }
+}async function loadBikes(params = new URLSearchParams(new FormData(filters))) {
   const response = await fetch(`/api/bikes?${params.toString()}`);
   const data = await response.json();
   state.bikes = data.bikes;
@@ -178,4 +214,5 @@ document.querySelector("#openSaved").addEventListener("click", () => {
 
 updateSavedCount();
 loadStats();
+loadServices();
 loadBikes();

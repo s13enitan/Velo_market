@@ -1,0 +1,39 @@
+name: velomarket-s13enitan
+
+services:
+  web:
+    image: velomarket-web:v1.0.0
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:3000"
+    environment:
+      PORT: "3000"
+      REVIEWS_SERVICE_URL: "http://reviews-service:3001"
+      OFFERS_SERVICE_URL: "http://offers-service:3002"
+      WORKSHOP_SERVICE_URL: "http://workshop-service:3003"
+    depends_on:
+      - reviews-service
+      - offers-service
+      - workshop-service
+
+  reviews-service:
+    image: velomarket-reviews:v1.0.0
+    build: ./services/reviews-service
+    restart: unless-stopped
+    environment:
+      PORT: "3001"
+
+  offers-service:
+    image: velomarket-offers:v1.0.0
+    build: ./services/offers-service
+    restart: unless-stopped
+    environment:
+      PORT: "3002"
+
+  workshop-service:
+    image: velomarket-workshop:v1.0.0
+    build: ./services/workshop-service
+    restart: unless-stopped
+    environment:
+      PORT: "3003"

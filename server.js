@@ -172,7 +172,53 @@ function serveStatic(req, res) {
 }
 
 const server = http.createServer(async (req, res) => {
-  if (req.method === "GET" && req.url.startsWith("/api/bikes")) {
+
+  const backendServices = {
+    reviews: process.env.REVIEWS_SERVICE_URL || "http://localhost:3001",
+    offers: process.env.OFFERS_SERVICE_URL || "http://localhost:3002",
+    workshop: process.env.WORKSHOP_SERVICE_URL || "http://localhost:3003"
+  };
+
+  if (req.method === "GET" && req.url === "/api/health") {
+    const results = await Promise.all(
+      Object.entries(backendServices).map(async ([name, baseUrl]) => {
+        try {
+          const response = await fetch(`${baseUrl}/health`);
+          return [name, response.ok ? "healthy" : "unhealthy"];
+        } catch (error) {
+          return [name, "unhealthy"];
+        }
+      })
+    );
+
+    const services = Object.fromEntries(results);
+    const allHealthy = Object.values(services).every(
+      state => state === "healthy"
+    );
+
+    sendJson(res, allHealthy ? 200 : 503, {
+      status: allHealthy ? "ok" : "degraded",
+      services
+    });
+    return;
+  }
+
+  const proxyRoutes = {
+    "/api/reviews": `${backendServices.reviews}/reviews`,
+    "/api/offers": `${backendServices.offers}/offers`,
+    "/api/workshop-slots": `${backendServices.workshop}/workshop-slots`
+  };
+
+  if (req.method === "GET" && proxyRoutes[req.url]) {
+    try {
+      const response = await fetch(proxyRoutes[req.url]);
+      const data = await response.json();
+      sendJson(res, response.status, data);
+    } catch (error) {
+      sendJson(res, 502, { error: "Backend service unavailable" });
+    }
+    return;
+  }  if (req.method === "GET" && req.url.startsWith("/api/bikes")) {
     sendJson(res, 200, { bikes: filterBikes(req.url) });
     return;
   }
